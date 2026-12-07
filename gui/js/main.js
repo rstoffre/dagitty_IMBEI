@@ -406,33 +406,66 @@ function displayAdjustmentInfo( kind ){
 		note_adjustment = " containing "+_.pluck(adjusted_nodes,'id').sort().join(", ");
 	}
 	
-	let showMsas = function( t, msas, note_a, el ){
+	let showMsas = function( t, msas, note_a, el, heading ){
+		heading = heading || "Minimal sufficient adjustment sets"
+
 		if( msas.length == 1 && msas[0].length == 0 ){
 			el.innerText = "No adjustment is necessary to estimate the "+t+" of "+
 					_.pluck(Model.dag.getSources(),'id').join(",") +
-					" on " + _.pluck(Model.dag.getTargets(),'id').join(",") + ".";
+					" on " + _.pluck(Model.dag.getTargets(),'id').join(",") + "."
 			return
 		}
-		let msas_html = msasToHtml( msas );
+		let msas_html = msasToHtml( msas )
 		if( msas_html ){
-			el.innerText = "Minimal sufficient adjustment sets "+note_a+" for estimating the "+t+" of "
-				+ _.pluck(Model.dag.getSources(),'id').join(",") 
+			el.innerText = heading + note_a + " for estimating the " + t + " of "
+				+ _.pluck(Model.dag.getSources(),'id').join(",")
 				+ " on " + _.pluck(Model.dag.getTargets(),'id').join(",") + ": "
 			el.after( msas_html )
 		} else {
-			el.innerText = "No adjustment sets found.";
+			el.innerText = "No adjustment sets found."
 		}
 	};
+	let showUnobservedMsas = function( t, msas, note_a ){
+		let unobserved_msas = msas.filter(function( set ){
+			return set.some(function( node ){
+				return Model.dag.isLatentNode( node.id )
+			})
+		})
 
+		if( unobserved_msas.length == 0 ){
+			return
+		}
+
+		let el = document.createElement( "p" )
+		tgt_el.appendChild( el )
+
+		showMsas(
+			t,
+			unobserved_msas,
+			note_a,
+			el,
+			"Unobserved adjustment sets"
+		)
+	}
 	if( kind == "total" ){
-		showMsas( "total effect",
-			GraphAnalyzer.listMsasTotalEffect( g ), note_adjustment, adjustment_list_el );
-	}
-	
-	if( kind == "direct" ){
-		showMsas( "direct effect",
-			GraphAnalyzer.listMsasDirectEffect( g ), note_adjustment, adjustment_list_el );
-	}
+    let msas = GraphAnalyzer.listMsasTotalEffect( g )
+    showMsas( "total effect", msas, note_adjustment, adjustment_list_el )
+
+    let all_msas = GraphAnalyzer.listMsasTotalEffect(
+        g, undefined, undefined, undefined, true
+    )
+    showUnobservedMsas( "total effect", all_msas, note_adjustment )
+}
+
+if( kind == "direct" ){
+    let msas = GraphAnalyzer.listMsasDirectEffect( g )
+    showMsas( "direct effect", msas, note_adjustment, adjustment_list_el )
+
+    let all_msas = GraphAnalyzer.listMsasDirectEffect(
+        g, undefined, undefined, true
+    )
+    showUnobservedMsas( "direct effect", all_msas, note_adjustment )
+}
 }
 
 

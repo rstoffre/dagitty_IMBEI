@@ -279,8 +279,11 @@ var GraphGUI_SVG = Class.extend({
 	},
 	touchVertexShape : function( el, e, bidi ){
 		this.last_touched_element = {"vertex" : el, "last_touch" : e.identifier}
-		this.start_x = this.pointerX(e)-this.getContainer().offsetLeft
-		this.start_y = this.pointerY(e)-this.getContainer().offsetTop
+		"this.start_x = this.pointerX(e)-this.getContainer().offsetLeft"
+		"this.start_y = this.pointerY(e)-this.getContainer().offsetTop"
+		var point = this.eventToSvgPoint(e)
+		this.start_x = point.x
+		this.start_y = point.y
 		var pel = this.getMarkedVertexShape()
 		if( pel ){
 			this.unmarkVertexShape()
@@ -296,8 +299,11 @@ var GraphGUI_SVG = Class.extend({
 	},
 	touchEdgeShape : function( el, e ){
 		this.last_touched_element = {"edge" : el, "last_touch" : e.identifier}
-		this.start_x = this.pointerX(e)-this.getContainer().offsetLeft
-		this.start_y = this.pointerY(e)-this.getContainer().offsetTop
+		"this.start_x = this.pointerX(e)-this.getContainer().offsetLeft"
+		"this.start_y = this.pointerY(e)-this.getContainer().offsetTop"
+		var point = this.eventToSvgPoint(e)
+		this.start_x = point.x
+		this.start_y = point.y
 		this.cancel_next_click = true
 		this.unmarkVertexShape()
 	},
@@ -470,9 +476,11 @@ var GraphGUI_SVG = Class.extend({
 			return
 		}
 		
-		var ptr_x = this.pointerX(e)-this.getContainer().offsetLeft
-		var ptr_y = this.pointerY(e)-this.getContainer().offsetTop
-		
+		"var ptr_x = this.pointerX(e)-this.getContainer().offsetLeft"
+		"var ptr_y = this.pointerY(e)-this.getContainer().offsetTop"
+		var point = this.eventToSvgPoint(e)
+		var ptr_x = point.x
+		var ptr_y = point.y
 		if(Math.abs(this.start_x - ptr_x) + 
 			Math.abs(this.start_y - ptr_y) > 30 ){
 			this.dragging = true
@@ -530,7 +538,13 @@ var GraphGUI_SVG = Class.extend({
 	getContainer : function(){
 		return this.container
 	},
-
+	eventToSvgPoint : function(e) {
+    var rect = this.svg.getBoundingClientRect()
+    return {
+        x: (e.clientX - rect.left) * this.svg.width.baseVal.value / rect.width,
+        y: (e.clientY - rect.top) * this.svg.height.baseVal.value / rect.height
+    }
+	},
 	resize : function( w, h ){
 		var svg = this.svg
 		svg.style.width = w+"px"

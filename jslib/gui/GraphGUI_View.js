@@ -180,8 +180,11 @@ var DAGittyGraphView = Class.extend({
 	clickHandler : function(e){
 		// click handler can be set to emulate keypress action
 		// using this function
-		this.last_click_x = this.pointerX(e)-this.getContainer().offsetLeft
-		this.last_click_y = this.pointerY(e)-this.getContainer().offsetTop
+		"this.last_click_x = this.pointerX(e)-this.getContainer().offsetLeft"
+		"this.last_click_y = this.pointerY(e)-this.getContainer().offsetTop"
+		var point = this.impl.eventToSvgPoint(e)
+		this.last_click_x = point.x
+		this.last_click_y = point.y
 		this.last_click_g_coords = this.toGraphCoordinate( this.last_click_x, this.last_click_y )
 		this.newVertexDialog() 
 	},

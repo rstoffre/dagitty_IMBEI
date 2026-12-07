@@ -141,3 +141,21 @@ QUnit.test( "adjustment in DAGs", function( assert ) {
 
 });
 
+QUnit.test( "unobserved adjustment sets", function( assert ) {
+    const g = $p( "dag{x[e] y[o] x<-u->y}" )
+    g.addLatentNode( "u" )
+
+    assert.equal(
+        sep_2_str( GraphAnalyzer.listMsasTotalEffect( g ) ),
+        ""
+    )
+
+    assert.equal(
+        sep_2_str(
+            GraphAnalyzer.listMsasTotalEffect(
+                g, undefined, undefined, undefined, true
+            )
+        ),
+        "{u}"
+    )
+});

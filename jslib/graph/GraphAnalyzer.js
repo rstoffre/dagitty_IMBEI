@@ -462,7 +462,7 @@ var GraphAnalyzer = {
  	  *  Lists all minimal sufficient adjustment sets containing nodes in M (mandatory nodes) but not
  	  *  F (forbidden nodes). Selection nodes can also be defined within the DAG.
  	  */
-	listMsasTotalEffect : function( g, M, F, max_nr ){
+	listMsasTotalEffect : function( g, M, F, max_nr, include_unobserved ){
 		var gtype = g.getType()
 		if( gtype != "dag" && gtype != "pdag" && gtype != "mag" && gtype != "pag" ){
 			throw( "Cannot compute total affect adjustment sets for graph of type "+gtype )
@@ -497,7 +497,18 @@ var GraphAnalyzer = {
 		var gam = GraphTransformer.moralGraph( GraphTransformer.ancestorGraph( gbd ) )
 
 		var adjusted_nodes = _.map( gg.getAdjustedNodes(), Graph.getVertex, gam )
-		var latent_nodes = _.map( gg.getLatentNodes().concat( this.dpcp(gg) ), Graph.getVertex, gam )
+		var forbidden_nodes = include_unobserved
+			? this.dpcp(gg)
+			: gg.getLatentNodes().concat(this.dpcp(gg))
+
+		// F enthält explizit ausgeschlossene Variablen; diese bleiben ausgeschlossen.
+		if( include_unobserved && F ){
+			forbidden_nodes = forbidden_nodes.concat( gg.getVertex(F) )
+		}
+
+		var latent_nodes = _.compact(
+			_.map( forbidden_nodes, Graph.getVertex, gam )
+		)
 
 		// at this point, "latent_nodes" may contain 
 		// undefined values because not all adjusted or latent nodes may have beeen
@@ -529,7 +540,7 @@ var GraphAnalyzer = {
 		}
 	},
 	
-	listMsasDirectEffect : function( g, must, must_not ){
+	listMsasDirectEffect : function( g, must, must_not, include_unobserved ){
 		var gtype = g.getType()
 		if( gtype != "dag" ){
 			throw( "Cannot comute direct-effect adjustment sets for graphs of type "+gtype )
@@ -545,7 +556,8 @@ var GraphAnalyzer = {
 		if( _.intersection( de_y, adjusted_nodes ).length > 0 ){
 			return []
 		}
-		var latent_nodes = g.getLatentNodes().concat( de_y )
+		var latent_nodes = (include_unobserved ? [] : g.getLatentNodes())
+    	.concat( de_y )
 		var gam =  GraphTransformer.moralGraph(
 			GraphTransformer.ancestorGraph(
 				GraphTransformer.indirectGraph(g) ) )

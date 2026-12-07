@@ -447,7 +447,6 @@ E -&gt; D
    <h3 onclick="displayToggle('Saving')"><img src="images/arrow-down.png" alt="" id="a_saving"> Saving</h3>
    
    <div id="Saving" style="display:block">
-      <p> Test </p>
       <button type="button" onclick="saveCurrentModel()">Save graph</button>
       <button type="button" onclick="exportCurrentModel()">
          Export graph history
@@ -466,6 +465,8 @@ E -&gt; D
          onchange="importModelFile(event)"
       >
       <p>Saved graphs:</p>
+      <ul id="saved_graphs">
+      </ul>
 <h3 onclick="displayToggle('comparison_controls')">
    <img src="images/arrow-right.png"
         alt=""
@@ -496,8 +497,7 @@ E -&gt; D
 
       <pre id="comparison_result"></pre>
    </div>
-      <ul id="saved_graphs">
-      </ul>
+   
    </div>
 
    </div>
